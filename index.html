@@ -1,0 +1,80 @@
+<?php
+// auto_limit_tracker.php
+
+$upi_id = "8864970453@upi";
+$follow_count = 2500;
+$price = 1;
+$max_balance_limit = 5000; // Auto-stop limit
+
+?>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Instant 2500 Followers</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #f0f0f0; }
+        .box { background: white; padding: 20px; margin: 50px auto; width: 300px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        input { padding: 10px; width: 80%; margin: 10px 0; }
+        button { background: #0095f6; color: white; border: none; padding: 10px 20px; font-size: 16px; cursor: pointer; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        .status { margin-top: 15px; font-weight: bold; color: green; display: none; }
+        .limit-msg { color: red; font-size: 14px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Get 2500 Followers for ₹1</h2>
+    <p>Enter your Instagram Username:</p>
+    <input type="text" id="username" placeholder="e.g. user123">
+    <p>Click Pay to start:</p>
+    <button id="payBtn" onclick="startPayment()">Pay ₹1 Now</button>
+    <div id="status" class="status"></div>
+    <div id="limitStatus" class="limit-msg"></div>
+</div>
+
+<script>
+const MAX_LIMIT = <?php echo $max_balance_limit; ?>;
+let currentCollected = 0; // Simulated local counter for demo
+
+function startPayment() {
+    var user = document.getElementById('username').value;
+    var btn = document.getElementById('payBtn');
+    var limitDiv = document.getElementById('limitStatus');
+    
+    // Check Limit Logic
+    if (currentCollected + 1 >= MAX_LIMIT) {
+        limitDiv.innerHTML = "⚠️ Limit Reached (₹" + MAX_LIMIT + "). Auto-Stop active. Payments paused.";
+        btn.disabled = true;
+        return;
+    }
+
+    var upiLink = "upi://pay?pa=8864970453@upi&pn=InstaFollow&am=1.00&cu=INR&tn=FollowsFor" + user;
+    
+    var statusDiv = document.getElementById('status');
+    statusDiv.style.display = "block";
+    statusDiv.innerHTML = "Processing Payment...";
+    
+    // Open UPI App
+    window.location.href = upiLink;
+    
+    // Simulate success and increment counter
+    setTimeout(function() {
+        currentCollected += 1;
+        statusDiv.innerHTML = "✅ ₹1 Received! Sending 2500 Followers to " + user + ". Balance: ₹" + currentCollected + "/" + MAX_LIMIT;
+        
+        // Update limit status if close to limit
+        if (currentCollected >= MAX_LIMIT) {
+            limitDiv.innerHTML = "⚠️ Limit Reached (₹" + MAX_LIMIT + "). System Stopped.";
+            btn.disabled = true;
+        } else {
+            limitDiv.innerHTML = "Current Balance: ₹" + currentCollected + " / " + MAX_LIMIT;
+        }
+        
+        console.log("Backend: Collected ₹" + currentCollected + " to 8864970453@upi");
+    }, 2000);
+}
+</script>
+
+</body>
+</html>
